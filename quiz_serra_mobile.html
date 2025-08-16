@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quem É Você em A Serra?">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Descubra qual personagem você seria na novela A Serra com este quiz interativo">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23667eea'/><text y='50' x='50' text-anchor='middle' dominant-baseline='central' font-size='60' fill='white'>🏔️</text></svg>">
+    <title>Quem É Você em A Serra?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.9);
+            font-weight: 300;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .question-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(20px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideInUp 0.6s ease-out forwards;
+            flex: 1;
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+            font-weight: 500;
+            color: #4a5568;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .option:hover:before {
+            left: 100%;
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .option:active {
+            transform: scale(0.98);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .btn:active:before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            flex: 1;
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .result-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 40px 25px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transform: scale(0.9);
+            opacity: 0;
+            animation: scaleIn 0.6s ease-out forwards;
+        }
+
+        .result-character {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .result-description {
+            font-size: 18px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .result-traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .trait {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* iOS specific optimizations */
+        @supports (-webkit-touch-callout: none) {
+            .container {
+                padding-top: max(env(safe-area-inset-top), 20px);
+                padding-bottom: max(env(safe-area-inset-bottom), 20px);
+                padding-left: max(env(safe-area-inset-left), 20px);
+                padding-right: max(env(safe-area-inset-right), 20px);
+            }
+            
+            .header {
+                margin-top: 10px;
+            }
+        }
+
+        /* PWA optimizations */
+        @media (display-mode: standalone) {
+            .container {
+                padding-top: max(env(safe-area-inset-top), 30px);
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .question-container {
+                background: rgba(45, 55, 72, 0.95);
+            }
+            
+            .question-text {
+                color: #e2e8f0;
+            }
+            
+            .question-number {
+                color: #90cdf4;
+            }
+            
+            .option {
+                background: #2d3748;
+                color: #e2e8f0;
+                border-color: #4a5568;
+            }
+            
+            .result-container {
+                background: rgba(45, 55, 72, 0.95);
+            }
+            
+            .result-character {
+                color: #90cdf4;
+            }
+            
+            .result-description {
+                color: #e2e8f0;
+            }
+        }
+
+        /* Landscape mode adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .title {
+                font-size: 24px;
+            }
+            .question-container {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 20px;
+            }
+        }
+
+        /* Small screens */
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+            .title {
+                font-size: 24px;
+            }
+            .question-text {
+                font-size: 20px;
+            }
+            .option {
+                padding: 15px 18px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Quem É Você em A Serra?</h1>
+            <p class="subtitle">Descubra qual personagem você seria na novela</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div id="quizContainer">
+            <!-- Questions will be dynamically inserted here -->
+        </div>
+
+        <div class="navigation">
+            <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">Anterior</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Próxima</button>
+        </div>
+
+        <div id="resultContainer" class="result-container hidden">
+            <div class="result-character" id="resultCharacter"></div>
+            <div class="result-description" id="resultDescription"></div>
+            <div class="result-traits" id="resultTraits"></div>
+            <button class="btn btn-primary" onclick="restartQuiz()">Fazer Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Qual dessas qualidades mais te define?",
+                options: [
+                    { text: "Coragem", value: 1 },
+                    { text: "Ambição", value: 2 },
+                    { text: "Sabedoria", value: 3 },
+                    { text: "Ternura", value: 4 },
+                    { text: "Determinação", value: 5 }
+                ]
+            },
+            {
+                question: "O que você mais valoriza em uma amizade?",
+                options: [
+                    { text: "Lealdade", value: 1 },
+                    { text: "Sinceridade", value: 2 },
+                    { text: "Companheirismo", value: 3 },
+                    { text: "Cumplicidade", value: 4 },
+                    { text: "Respeito", value: 5 }
+                ]
+            },
+            {
+                question: "Qual seria seu papel ideal numa vila pequena como a da Serra?",
+                options: [
+                    { text: "Padaria", value: 1 },
+                    { text: "Farmácia", value: 2 },
+                    { text: "Política", value: 3 },
+                    { text: "Educação", value: 4 },
+                    { text: "Hotelaria", value: 5 }
+                ]
+            },
+            {
+                question: "Como você lida com um segredo?",
+                options: [
+                    { text: "Guardo pra sempre", value: 1 },
+                    { text: "Conto só se necessário", value: 2 },
+                    { text: "Não consigo guardar", value: 3 },
+                    { text: "Uso a meu favor", value: 4 },
+                    { text: "Fico em conflito", value: 5 }
+                ]
+            },
+            {
+                question: "Qual dessas frases mais combina com você?",
+                options: [
+                    { text: "Sou o que sou", value: 1 },
+                    { text: "O mundo é dos ousados", value: 2 },
+                    { text: "Nada como o tempo", value: 3 },
+                    { text: "Prefiro paz à razão", value: 4 },
+                    { text: "Não mexe comigo", value: 5 }
+                ]
+            },
+            {
+                question: "Com quem você passaria horas conversando?",
+                options: [
+                    { text: "Um amor antigo", value: 1 },
+                    { text: "Um vizinho fofoqueiro", value: 2 },
+                    { text: "Uma amiga sensata", value: 3 },
+                    { text: "Um crush misterioso", value: 4 },
+                    { text: "Comigo mesmo", value: 5 }
+                ]
+            },
+            {
+                question: "Se sua vida fosse uma novela, ela seria...",
+                options: [
+                    { text: "Drama familiar", value: 1 },
+                    { text: "Comédia romântica", value: 2 },
+                    { text: "Suspense", value: 3 },
+                    { text: "Tragédia grega", value: 4 },
+                    { text: "Slice of life", value: 5 }
+                ]
+            },
+            {
+                question: "Você se apaixona por...",
+                options: [
+                    { text: "Quem me desafia", value: 1 },
+                    { text: "Quem me protege", value: 2 },
+                    { text: "Quem me escuta", value: 3 },
+                    { text: "Quem me inspira", value: 4 },
+                    { text: "Quem me faz rir", value: 5 }
+                ]
+            },
+            {
+                question: "Sua maior fraqueza é...",
+                options: [
+                    { text: "Impulsividade", value: 1 },
+                    { text: "Medo do abandono", value: 2 },
+                    { text: "Raiva contida", value: 3 },
+                    { text: "Ciúmes", value: 4 },
+                    { text: "Carência", value: 5 }
+                ]
+            },
+            {
+                question: "No final do dia, você deseja...",
+                options: [
+                    { text: "Ser compreendido", value: 1 },
+                    { text: "Ser amado", value: 2 },
+                    { text: "Ficar em paz", value: 3 },
+                    { text: "Ter justiça", value: 4 },
+                    { text: "Recomeçar", value: 5 }
+                ]
+            }
+        ];
+
+        const characters = {
+            fatima: {
+                name: "Fátima",
+                description: "Forte, determinada e justa. Você é uma pessoa que não se deixa abalar facilmente e sempre luta pelo que acredita ser certo.",
+                traits: ["Determinada", "Justa", "Corajosa", "Líder"]
+            },
+            salvador: {
+                name: "Salvador",
+                description: "Reservado, mas cheio de sentimentos profundos. Você prefere observar antes de agir e tem uma rica vida interior.",
+                traits: ["Reservado", "Profundo", "Observador", "Sensível"]
+            },
+            tomas: {
+                name: "Tomás",
+                description: "Romântico, racional e intenso. Você equilibra emoção e razão, sendo capaz de grandes paixões e decisões ponderadas.",
+                traits: ["Romântico", "Racional", "Intenso", "Equilibrado"]
+            },
+            jacinta: {
+                name: "Jacinta",
+                description: "Observadora, sábia e protetora. Você tem a capacidade de ver além das aparências e cuidar daqueles que ama.",
+                traits: ["Sábia", "Protetora", "Observadora", "Cuidadosa"]
+            },
+            guida: {
+                name: "Guida",
+                description: "Passional, impulsiva e com um coração enorme. Você vive intensamente e não tem medo de mostrar seus sentimentos.",
+                traits: ["Passional", "Impulsiva", "Generosa", "Autêntica"]
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        function initQuiz() {
+            showQuestion(0);
+            updateNavigation();
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            const container = document.getElementById('quizContainer');
+            const question = questions[index];
+            
+            container.innerHTML = `
+                <div class="question-container">
+                    <div class="question-number">Pergunta ${index + 1} de ${questions.length}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, i) => `
+                            <div class="option" onclick="selectOption(${option.value}, this)" data-value="${option.value}">
+                                ${option.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Restore previous answer if exists
+            if (answers[index] !== undefined) {
+                const selectedOption = container.querySelector(`[data-value="${answers[index]}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+            }
+        }
+
+        function selectOption(value, element) {
+            // Remove selection from all options
+            const options = element.parentNode.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            element.classList.add('selected');
+            
+            // Store answer
+            answers[currentQuestion] = value;
+            
+            // Update navigation
+            updateNavigation();
+            
+            // Add haptic feedback for iOS
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) {
+                alert('Por favor, selecione uma resposta antes de continuar.');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                const container = document.getElementById('quizContainer');
+                container.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    showQuestion(currentQuestion);
+                    updateNavigation();
+                    updateProgress();
+                    container.classList.remove('fade-out');
+                    container.classList.add('fade-in');
+                    
+                    setTimeout(() => {
+                        container.classList.remove('fade-in');
+                    }, 300);
+                }, 300);
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                const container = document.getElementById('quizContainer');
+                container.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    currentQuestion--;
+                    showQuestion(currentQuestion);
+                    updateNavigation();
+                    updateProgress();
+                    container.classList.remove('fade-out');
+                    container.classList.add('fade-in');
+                    
+                    setTimeout(() => {
+                        container.classList.remove('fade-in');
+                    }, 300);
+                }, 300);
+            }
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = 'Ver Resultado';
+                nextBtn.classList.add('pulse');
+            } else {
+                nextBtn.textContent = 'Próxima';
+                nextBtn.classList.remove('pulse');
+            }
+            
+            nextBtn.disabled = answers[currentQuestion] === undefined;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function calculateResult() {
+            const sum = answers.reduce((total, answer) => total + answer, 0);
+            
+            if (sum <= 15) return characters.fatima;
+            else if (sum <= 22) return characters.salvador;
+            else if (sum <= 30) return characters.tomas;
+            else if (sum <= 38) return characters.jacinta;
+            else return characters.guida;
+        }
+
+        function showResult() {
+            const result = calculateResult();
+            
+            // Hide quiz container and navigation
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.querySelector('.navigation').classList.add('hidden');
+            
+            // Show result
+            const resultContainer = document.getElementById('resultContainer');
+            document.getElementById('resultCharacter').textContent = result.name;
+            document.getElementById('resultDescription').textContent = result.description;
+            
+            const traitsContainer = document.getElementById('resultTraits');
+            traitsContainer.innerHTML = result.traits.map(trait => 
+                `<span class="trait">${trait}</span>`
+            ).join('');
+            
+            resultContainer.classList.remove('hidden');
+            
+            // Update progress to 100%
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            
+            // Hide result
+            document.getElementById('resultContainer').classList.add('hidden');
+            
+            // Show quiz elements
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.querySelector('.navigation').classList.remove('hidden');
+            
+            // Reset and show first question
+            initQuiz();
+        }
+
+        // Initialize quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+
+        // Prevent zoom on double tap for iOS
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === 'Enter') {
+                nextQuestion();
+            } else if (event.key === 'ArrowLeft') {
+                previousQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
+
